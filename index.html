@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bracket Maker · Single Elimination</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F4F0;
+  --paper:#FFFFFF;
+  --ink:#0E0E0E;
+  --ink-soft:#3F3F3F;
+  --ink-faint:#8B8B85;
+  --rule:#D5D2C8;
+  --rule-soft:#E5E2D8;
+  --accent:#D62828;
+  --winner:#0E0E0E;
+  --shadow:0 1px 0 rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.04);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Archivo',sans-serif;
+  font-size:14px;
+  line-height:1.5;
+}
+
+/* ============ MASTHEAD ============ */
+.masthead{
+  border-bottom:3px double var(--ink);
+  padding:18px 24px 14px;
+  background:var(--paper);
+}
+.masthead-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  max-width:1400px;
+  margin:0 auto;
+  gap:18px;
+  flex-wrap:wrap;
+}
+.masthead .title{
+  font-family:'Archivo Black',sans-serif;
+  font-size:42px;
+  letter-spacing:-.03em;
+  line-height:1;
+  text-transform:uppercase;
+}
+.masthead .title .accent{color:var(--accent)}
+.masthead .crest{
+  display:flex;
+  flex-direction:column;
+  font-family:'Roboto Mono',monospace;
+  font-size:10px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+  text-align:right;
+}
+.masthead .actions{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.btn{
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+  color:var(--ink);
+  padding:8px 16px;
+  font:inherit;
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:all .12s;
+  font-family:'Archivo',sans-serif;
+}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:var(--accent);border-color:var(--accent)}
+.btn.warn:hover{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+
+/* ============ LAYOUT ============ */
+.shell{
+  max-width:1400px;
+  margin:0 auto;
+  padding:24px;
+  display:grid;
+  grid-template-columns:340px 1fr;
+  gap:24px;
+  align-items:start;
+}
+@media(max-width:900px){.shell{grid-template-columns:1fr}}
+
+/* ============ SIDEBAR ============ */
+.sidebar{
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+  padding:20px;
+  position:sticky;
+  top:20px;
+}
+.sb-title{
+  font-family:'Archivo Black',sans-serif;
+  font-size:18px;
+  letter-spacing:-.02em;
+  text-transform:uppercase;
+  margin-bottom:4px;
+}
+.sb-sub{
+  font-size:11px;
+  color:var(--ink-soft);
+  margin-bottom:18px;
+  border-bottom:1px solid var(--rule);
+  padding-bottom:14px;
+}
+
+.tab-bar{
+  display:flex;
+  border-bottom:2px solid var(--ink);
+  margin-bottom:14px;
+}
+.tab-bar button{
+  flex:1;
+  background:transparent;
+  border:0;
+  padding:8px 4px;
+  font:inherit;
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  cursor:pointer;
+  color:var(--ink-soft);
+  border-bottom:2px solid transparent;
+  margin-bottom:-2px;
+  font-family:'Archivo',sans-serif;
+}
+.tab-bar button.active{
+  color:var(--ink);
+  border-bottom-color:var(--accent);
+}
+
+label{
+  display:block;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+  margin-bottom:6px;
+}
+input[type=text],textarea{
+  width:100%;
+  padding:8px 10px;
+  border:1.5px solid var(--ink);
+  background:var(--paper);
+  font:inherit;
+  font-size:13px;
+  color:var(--ink);
+  font-family:'Archivo',sans-serif;
+}
+input:focus,textarea:focus{outline:0;border-color:var(--accent)}
+textarea{resize:vertical;min-height:90px;line-height:1.55}
+
+.add-name-row{
+  display:flex;
+  gap:0;
+  margin-bottom:14px;
+}
+.add-name-row input{
+  border-right:0;
+}
+.add-name-row button{
+  background:var(--ink);
+  color:var(--paper);
+  border:1.5px solid var(--ink);
+  padding:0 14px;
+  font:inherit;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  cursor:pointer;
+  font-family:'Archivo',sans-serif;
+}
+.add-name-row button:hover{background:var(--accent);border-color:var(--accent)}
+
+.entrant-list{
+  margin:14px 0;
+  border:1px solid var(--rule);
+  max-height:240px;
+  overflow-y:auto;
+}
+.entrant-list::-webkit-scrollbar{width:6px}
+.entrant-list::-webkit-scrollbar-thumb{background:var(--rule)}
+.entrant-row{
+  display:flex;
+  align-items:center;
+  padding:7px 10px;
+  border-bottom:1px solid var(--rule-soft);
+  font-size:13px;
+  gap:8px;
+}
+.entrant-row:last-child{border-bottom:0}
+.entrant-row .num{
+  font-family:'Roboto Mono',monospace;
+  font-size:10px;
+  color:var(--ink-faint);
+  width:22px;
+  font-weight:600;
+}
+.entrant-row .nm{flex:1}
+.entrant-row .x{
+  background:transparent;
+  border:0;
+  cursor:pointer;
+  color:var(--ink-faint);
+  font-size:14px;
+  padding:2px 6px;
+}
+.entrant-row .x:hover{color:var(--accent)}
+
+.helper-text{
+  font-size:11px;
+  color:var(--ink-soft);
+  margin-top:6px;
+  margin-bottom:10px;
+}
+
+.options-section{
+  margin-top:18px;
+  padding-top:18px;
+  border-top:1px solid var(--rule);
+}
+.option-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:10px;
+  font-size:13px;
+}
+
+.toggle{
+  width:34px;height:18px;
+  background:var(--rule);
+  border-radius:9px;
+  position:relative;
+  cursor:pointer;
+  flex-shrink:0;
+}
+.toggle::after{
+  content:"";
+  position:absolute;
+  top:2px;left:2px;
+  width:14px;height:14px;
+  background:var(--paper);
+  border-radius:50%;
+  transition:left .15s;
+}
+.toggle.on{background:var(--ink)}
+.toggle.on::after{left:18px}
+
+.action-row{
+  display:flex;
+  gap:6px;
+  margin-top:18px;
+  flex-wrap:wrap;
+}
+.action-row .btn{flex:1;min-width:auto}
+
+/* ============ BRACKET STAGE ============ */
+.stage{
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+  padding:24px;
+  position:relative;
+}
+.stage-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  border-bottom:2px solid var(--ink);
+  padding-bottom:14px;
+  margin-bottom:24px;
+}
+.stage-head .l h2{
+  font-family:'Archivo Black',sans-serif;
+  font-size:28px;
+  letter-spacing:-.025em;
+  text-transform:uppercase;
+  line-height:1;
+}
+.stage-head .l .sub{
+  font-size:11px;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+  margin-top:4px;
+}
+.stage-head .r{
+  text-align:right;
+  font-family:'Roboto Mono',monospace;
+  font-size:10px;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+}
+.stage-head .r .champion{
+  display:block;
+  font-family:'Archivo Black',sans-serif;
+  font-size:20px;
+  letter-spacing:-.02em;
+  color:var(--accent);
+  text-transform:uppercase;
+  margin-top:2px;
+  font-weight:900;
+  text-decoration:none;
+}
+
+.bracket-scroll{
+  overflow-x:auto;
+  overflow-y:hidden;
+}
+.bracket-scroll::-webkit-scrollbar{height:8px}
+.bracket-scroll::-webkit-scrollbar-thumb{background:var(--rule)}
+
+.bracket{
+  display:flex;
+  gap:42px;
+  padding:8px 0 18px;
+  min-width:fit-content;
+}
+.round{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-around;
+  min-width:200px;
+  position:relative;
+}
+.round-label{
+  position:absolute;
+  top:-22px;
+  left:0;
+  right:0;
+  font-family:'Archivo Black',sans-serif;
+  font-size:10px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  text-align:center;
+  color:var(--ink);
+  border-bottom:1px solid var(--rule);
+  padding-bottom:4px;
+}
+
+.match{
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+  position:relative;
+  margin:6px 0;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  max-height:64px;
+}
+.match.is-final{
+  border-width:2.5px;
+  margin:6px 0;
+  max-height:none;
+}
+.match.is-final .slot{padding:14px 12px}
+
+.slot{
+  padding:8px 10px;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:13px;
+  cursor:pointer;
+  border-bottom:1px solid var(--rule);
+  transition:background .12s;
+  user-select:none;
+}
+.slot:last-child{border-bottom:0}
+.slot:hover:not(.disabled){background:var(--bg)}
+.slot.disabled{cursor:default;color:var(--ink-faint)}
+.slot.winner{
+  background:var(--ink);
+  color:var(--paper);
+  font-weight:700;
+}
+.slot.winner .seed-num{
+  background:var(--paper);
+  color:var(--ink);
+}
+.slot.eliminated{
+  color:var(--ink-faint);
+  text-decoration:line-through;
+  text-decoration-color:var(--ink-faint);
+}
+.slot .seed-num{
+  font-family:'Roboto Mono',monospace;
+  font-size:9px;
+  font-weight:600;
+  color:var(--ink-faint);
+  background:var(--bg);
+  padding:1.5px 5px;
+  border-radius:2px;
+  min-width:18px;
+  text-align:center;
+  letter-spacing:.05em;
+  flex-shrink:0;
+}
+.slot.winner .seed-num{background:var(--paper);color:var(--ink-faint)}
+.slot .nm{
+  flex:1;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.slot.bye{
+  font-style:italic;
+  color:var(--ink-faint);
+}
+
+.connector{
+  position:absolute;
+  border-color:var(--ink);
+  border-style:solid;
+  pointer-events:none;
+}
+
+.empty-stage{
+  text-align:center;
+  padding:60px 20px;
+  color:var(--ink-soft);
+}
+.empty-stage .em{
+  font-family:'Archivo Black',sans-serif;
+  font-size:28px;
+  letter-spacing:-.02em;
+  text-transform:uppercase;
+  line-height:1;
+  margin-bottom:8px;
+  color:var(--ink);
+}
+.empty-stage .small{font-size:12px;color:var(--ink-soft);max-width:380px;margin:0 auto}
+
+.toast{
+  position:fixed;
+  bottom:24px;
+  left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:var(--ink);
+  color:var(--paper);
+  padding:10px 22px;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  z-index:50;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .2s, transform .2s;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.divider{
+  height:0;
+  border-bottom:1px dashed var(--rule);
+  margin:14px 0;
+}
+</style>
+</head>
+<body>
+
+<!-- ============ MASTHEAD ============ -->
+<div class="masthead">
+  <div class="masthead-row">
+    <div>
+      <div class="title">The <span class="accent">Bracket</span> Maker</div>
+      <div style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);font-family:'Roboto Mono',monospace;margin-top:4px">Single elimination · up to 64 entrants · auto-seeded</div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="exportSvgBtn">↓ SVG</button>
+      <button class="btn" id="exportPngBtn">↓ PNG</button>
+      <button class="btn" id="copyJsonBtn">Copy JSON</button>
+    </div>
+  </div>
+</div>
+
+<div class="shell">
+
+<!-- ============ SIDEBAR ============ -->
+<div class="sidebar">
+  <div class="sb-title">Setup</div>
+  <div class="sb-sub">Add entrants, then build your bracket</div>
+
+  <div class="tab-bar">
+    <button class="active" data-tab="add">Add One</button>
+    <button data-tab="bulk">Paste List</button>
+  </div>
+
+  <div id="tabAdd">
+    <div class="add-name-row">
+      <input type="text" id="newName" placeholder="Entrant name" maxlength="40">
+      <button id="addNameBtn">+ Add</button>
+    </div>
+    <div class="helper-text">Press Enter to add quickly. Up to 64 entrants.</div>
+  </div>
+
+  <div id="tabBulk" style="display:none">
+    <textarea id="bulkInput" placeholder="One per line:&#10;Team A&#10;Team B&#10;Team C&#10;..." rows="6"></textarea>
+    <button class="btn primary" id="bulkAddBtn" style="width:100%;margin-top:6px">Add all</button>
+    <div class="helper-text">Replaces nothing — adds to the existing list.</div>
+  </div>
+
+  <div class="entrant-list" id="entrantList"></div>
+
+  <div class="options-section">
+    <label>Tournament name</label>
+    <input type="text" id="tournamentName" placeholder="Spring Invitational">
+
+    <div style="height:14px"></div>
+
+    <div class="option-row">
+      <span>Auto-seeding</span>
+      <div class="toggle on" id="seedToggle"></div>
+    </div>
+    <div class="helper-text" style="margin-top:-6px">Best #1 plays worst #N, etc.</div>
+
+    <div class="option-row">
+      <span>Show seed numbers</span>
+      <div class="toggle on" id="showSeedsToggle"></div>
+    </div>
+  </div>
+
+  <div class="action-row">
+    <button class="btn primary" id="buildBtn">Build Bracket</button>
+    <button class="btn warn" id="resetBtn">Reset All</button>
+  </div>
+  <button class="btn" style="width:100%;margin-top:6px" id="loadDemoBtn">Load demo (16 teams)</button>
+</div>
+
+<!-- ============ STAGE ============ -->
+<div class="stage">
+  <div class="stage-head">
+    <div class="l">
+      <h2 id="stageName">Untitled Tournament</h2>
+      <div class="sub" id="stageSub">awaiting entrants</div>
+    </div>
+    <div class="r">
+      <div>Champion</div>
+      <span class="champion" id="championLabel">—</span>
+    </div>
+  </div>
+
+  <div class="bracket-scroll">
+    <div id="bracketContainer">
+      <div class="empty-stage">
+        <div class="em">Build your bracket</div>
+        <div class="small">Add entrants on the left, then click "Build Bracket". Click any matchup to advance the winner.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+//============================================================
+// STATE
+//============================================================
+const STORAGE_KEY = 'bracket_maker_v1';
+let state = {
+  entrants: [],
+  tournamentName: '',
+  autoSeed: true,
+  showSeeds: true,
+  bracket: null  // {rounds: [[match, ...], ...], champion: name|null}
+};
+
+try {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if(saved) state = { ...state, ...JSON.parse(saved) };
+} catch(e){}
+
+//============================================================
+// SIDEBAR — TABS
+//============================================================
+document.querySelectorAll('.tab-bar button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-bar button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById('tabAdd').style.display = b.dataset.tab==='add' ? 'block' : 'none';
+    document.getElementById('tabBulk').style.display = b.dataset.tab==='bulk' ? 'block' : 'none';
+  });
+});
+
+//============================================================
+// ENTRANTS
+//============================================================
+const newNameInp = document.getElementById('newName');
+document.getElementById('addNameBtn').addEventListener('click', addOneEntrant);
+newNameInp.addEventListener('keydown', e=>{ if(e.key==='Enter') addOneEntrant(); });
+
+function addOneEntrant(){
+  const v = newNameInp.value.trim();
+  if(!v) return;
+  if(state.entrants.length >= 64){ showToast('Max 64 entrants'); return; }
+  state.entrants.push(v);
+  newNameInp.value = '';
+  newNameInp.focus();
+  saveAndRender();
+}
+
+document.getElementById('bulkAddBtn').addEventListener('click', ()=>{
+  const v = document.getElementById('bulkInput').value;
+  if(!v.trim()) return;
+  const names = v.split('\n').map(s=>s.trim()).filter(Boolean);
+  for(const n of names){
+    if(state.entrants.length >= 64){ showToast('Max 64 entrants'); break; }
+    state.entrants.push(n);
+  }
+  document.getElementById('bulkInput').value = '';
+  saveAndRender();
+});
+
+function renderEntrantList(){
+  const list = document.getElementById('entrantList');
+  if(state.entrants.length === 0){
+    list.innerHTML = '<div style="padding:18px;text-align:center;color:var(--ink-faint);font-size:12px;font-style:italic">No entrants yet</div>';
+    return;
+  }
+  list.innerHTML = state.entrants.map((e,i)=>`
+    <div class="entrant-row">
+      <span class="num">${String(i+1).padStart(2,'0')}</span>
+      <span class="nm">${escapeHtml(e)}</span>
+      <button class="x" data-idx="${i}">×</button>
+    </div>
+  `).join('');
+  list.querySelectorAll('.x').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      state.entrants.splice(parseInt(b.dataset.idx),1);
+      saveAndRender();
+    });
+  });
+}
+
+document.getElementById('tournamentName').addEventListener('input', e=>{
+  state.tournamentName = e.target.value;
+  persist();
+  document.getElementById('stageName').textContent = state.tournamentName || 'Untitled Tournament';
+});
+
+document.getElementById('seedToggle').addEventListener('click', ()=>{
+  state.autoSeed = !state.autoSeed;
+  document.getElementById('seedToggle').classList.toggle('on', state.autoSeed);
+  persist();
+});
+document.getElementById('showSeedsToggle').addEventListener('click', ()=>{
+  state.showSeeds = !state.showSeeds;
+  document.getElementById('showSeedsToggle').classList.toggle('on', state.showSeeds);
+  persist();
+  if(state.bracket) renderBracket();
+});
+
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  if(!confirm('Clear all entrants and reset the bracket?')) return;
+  state = { entrants:[], tournamentName:'', autoSeed:true, showSeeds:true, bracket:null };
+  document.getElementById('tournamentName').value = '';
+  document.getElementById('seedToggle').classList.add('on');
+  document.getElementById('showSeedsToggle').classList.add('on');
+  saveAndRender();
+});
+
+document.getElementById('loadDemoBtn').addEventListener('click', ()=>{
+  state.entrants = ['Falcons','Hawks','Wolves','Bears','Tigers','Lions','Eagles','Sharks','Panthers','Dragons','Pirates','Knights','Kings','Saints','Stars','Suns'];
+  state.tournamentName = 'Spring Invitational';
+  document.getElementById('tournamentName').value = state.tournamentName;
+  state.bracket = null;
+  saveAndRender();
+  setTimeout(buildBracket, 100);
+});
+
+//============================================================
+// BUILD BRACKET
+//============================================================
+document.getElementById('buildBtn').addEventListener('click', buildBracket);
+
+function buildBracket(){
+  if(state.entrants.length < 2){ showToast('Need at least 2 entrants'); return; }
+  if(state.entrants.length > 64){ showToast('Max 64 entrants'); return; }
+
+  // Find next power of 2 ≥ N
+  const n = state.entrants.length;
+  let bracketSize = 1;
+  while(bracketSize < n) bracketSize *= 2;
+
+  // Build seeded list (with byes if needed)
+  let seeds;
+  if(state.autoSeed){
+    // input is already in entry order = seed order
+    seeds = state.entrants.slice();
+  } else {
+    // randomize
+    seeds = shuffle(state.entrants.slice());
+  }
+  // Pad to bracketSize with BYEs
+  while(seeds.length < bracketSize) seeds.push(null);
+
+  // Standard bracket pairing: 1v16, 8v9, 5v12, 4v13... 
+  const order = generateBracketOrder(bracketSize);
+  const pairs = [];
+  for(let i=0;i<order.length;i+=2){
+    pairs.push({
+      a: { name: seeds[order[i]], seed: order[i]+1 },
+      b: { name: seeds[order[i+1]], seed: order[i+1]+1 }
+    });
+  }
+
+  // Build all rounds (round 0 = first round)
+  const numRounds = Math.log2(bracketSize);
+  const rounds = [];
+
+  // Round 0
+  const r0 = pairs.map(p=>{
+    const m = { a:p.a, b:p.b, winner:null };
+    // Auto-resolve byes
+    if(p.a.name === null && p.b.name !== null) m.winner = 'b';
+    else if(p.b.name === null && p.a.name !== null) m.winner = 'a';
+    else if(p.a.name === null && p.b.name === null) m.winner = 'a';
+    return m;
+  });
+  rounds.push(r0);
+
+  // Subsequent rounds — empty until winners populate
+  for(let r=1; r<numRounds; r++){
+    const numMatches = bracketSize / Math.pow(2, r+1);
+    const matches = [];
+    for(let i=0;i<numMatches;i++){
+      matches.push({ a:{name:null,seed:null}, b:{name:null,seed:null}, winner:null });
+    }
+    rounds.push(matches);
+  }
+
+  state.bracket = { rounds, champion: null };
+  // Propagate any auto-resolved byes
+  propagateWinners();
+  persist();
+  renderBracket();
+}
+
+// Generate bracket pairing order so #1 plays #lowest-seed at every round
+function generateBracketOrder(n){
+  // Recursive: for size=2 -> [0,1]; for size=4 -> [0,3,1,2]; for size=8 -> [0,7,3,4,1,6,2,5]; etc.
+  if(n === 1) return [0];
+  if(n === 2) return [0,1];
+  const half = generateBracketOrder(n/2);
+  const result = [];
+  for(const x of half){
+    result.push(x, n - 1 - x);
+  }
+  return result;
+}
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+//============================================================
+// ADVANCE WINNER (CLICK)
+//============================================================
+function selectWinner(roundIdx, matchIdx, slot){
+  const match = state.bracket.rounds[roundIdx][matchIdx];
+  if(!match[slot] || !match[slot].name) return; // can't pick a bye/empty
+  match.winner = slot;
+  propagateWinners();
+  persist();
+  renderBracket();
+}
+
+function propagateWinners(){
+  const rounds = state.bracket.rounds;
+  for(let r=0; r<rounds.length-1; r++){
+    const cur = rounds[r];
+    const next = rounds[r+1];
+    for(let i=0;i<cur.length;i+=2){
+      const m1 = cur[i];
+      const m2 = cur[i+1];
+      const nextMatch = next[i/2];
+      // Slot a in next round comes from m1 winner; slot b from m2 winner
+      if(m1 && m1.winner){
+        const w = m1[m1.winner];
+        nextMatch.a = { name: w.name, seed: w.seed };
+      } else {
+        nextMatch.a = { name:null, seed:null };
+      }
+      if(m2 && m2.winner){
+        const w = m2[m2.winner];
+        nextMatch.b = { name: w.name, seed: w.seed };
+      } else {
+        nextMatch.b = { name:null, seed:null };
+      }
+      // If a slot in next match is now empty (downstream winner not set), clear winner
+      if(!nextMatch.a.name || !nextMatch.b.name){
+        // Auto-bye if exactly one slot has name
+        if(nextMatch.a.name && !nextMatch.b.name){
+          // only bye if downstream is decided final; otherwise wait
+          // Actually check if both source matches are decided
+          const m1Decided = !m1 || m1.winner;
+          const m2Decided = !m2 || m2.winner;
+          if(m1Decided && m2Decided && nextMatch.a.name) nextMatch.winner='a';
+          else nextMatch.winner = null;
+        } else if(!nextMatch.a.name && nextMatch.b.name){
+          const m1Decided = !m1 || m1.winner;
+          const m2Decided = !m2 || m2.winner;
+          if(m1Decided && m2Decided && nextMatch.b.name) nextMatch.winner='b';
+          else nextMatch.winner = null;
+        } else {
+          nextMatch.winner = null;
+        }
+      }
+      // If user previously chose a winner, but the source slot has changed, clear it
+      if(nextMatch.winner){
+        const w = nextMatch[nextMatch.winner];
+        if(!w.name) nextMatch.winner = null;
+      }
+    }
+  }
+  // Determine champion
+  const finalMatch = rounds[rounds.length-1][0];
+  state.bracket.champion = finalMatch.winner ? finalMatch[finalMatch.winner].name : null;
+}
+
+//============================================================
+// RENDER BRACKET
+//============================================================
+function renderBracket(){
+  const container = document.getElementById('bracketContainer');
+  if(!state.bracket){
+    container.innerHTML = `<div class="empty-stage">
+      <div class="em">Build your bracket</div>
+      <div class="small">Add entrants on the left, then click "Build Bracket". Click any matchup to advance the winner.</div>
+    </div>`;
+    document.getElementById('stageSub').textContent = state.entrants.length === 0 ? 'awaiting entrants' : `${state.entrants.length} entrant${state.entrants.length===1?'':'s'} ready`;
+    document.getElementById('championLabel').textContent = '—';
+    return;
+  }
+
+  document.getElementById('stageName').textContent = state.tournamentName || 'Untitled Tournament';
+  const totalEntrants = state.entrants.length;
+  const bracketSize = state.bracket.rounds[0].length * 2;
+  document.getElementById('stageSub').textContent = `${totalEntrants} entrants · ${bracketSize}-team bracket · ${state.bracket.rounds.length} rounds`;
+  document.getElementById('championLabel').textContent = state.bracket.champion || '— TBD —';
+
+  const rounds = state.bracket.rounds;
+  const numRounds = rounds.length;
+  const roundLabels = (i)=>{
+    const total = numRounds;
+    if(i === total-1) return 'Final';
+    if(i === total-2) return 'Semifinals';
+    if(i === total-3) return 'Quarterfinals';
+    if(i === total-4) return 'Round of 16';
+    if(i === total-5) return 'Round of 32';
+    return `Round ${i+1}`;
+  };
+
+  let html = '<div class="bracket">';
+  for(let r=0;r<rounds.length;r++){
+    html += `<div class="round" data-round="${r}">`;
+    html += `<div class="round-label">${roundLabels(r)}</div>`;
+    for(let m=0;m<rounds[r].length;m++){
+      const match = rounds[r][m];
+      html += renderMatch(match, r, m, r === rounds.length-1);
+    }
+    html += `</div>`;
+  }
+  html += '</div>';
+  container.innerHTML = html;
+
+  // wire click handlers
+  container.querySelectorAll('.slot').forEach(slot=>{
+    slot.addEventListener('click', ()=>{
+      const r = parseInt(slot.dataset.round);
+      const m = parseInt(slot.dataset.match);
+      const which = slot.dataset.slot;
+      if(slot.classList.contains('disabled')) return;
+      selectWinner(r, m, which);
+    });
+  });
+}
+
+function renderMatch(match, r, m, isFinal){
+  const renderSlot = (which) => {
+    const player = match[which];
+    if(!player.name){
+      return `<div class="slot bye"><span class="seed-num">—</span><span class="nm">${match.winner ? '(eliminated)' : 'Awaiting winner'}</span></div>`;
+    }
+    const isWin = match.winner === which;
+    const isLoss = match.winner && match.winner !== which;
+    const isClickable = !match.winner; // can only click when not yet decided
+    const cls = ['slot'];
+    if(isWin) cls.push('winner');
+    if(isLoss) cls.push('eliminated');
+    if(!isClickable) cls.push('disabled');
+    return `<div class="${cls.join(' ')}" data-round="${r}" data-match="${m}" data-slot="${which}">
+      ${state.showSeeds ? `<span class="seed-num">${player.seed}</span>` : ''}
+      <span class="nm">${escapeHtml(player.name)}</span>
+    </div>`;
+  };
+  return `<div class="match${isFinal?' is-final':''}">${renderSlot('a')}${renderSlot('b')}</div>`;
+}
+
+//============================================================
+// EXPORT — SVG / PNG
+//============================================================
+document.getElementById('exportSvgBtn').addEventListener('click', ()=>{
+  const svg = generateSvg();
+  if(!svg){ showToast('Build a bracket first'); return; }
+  downloadFile(svg, `${(state.tournamentName||'bracket').toLowerCase().replace(/\s+/g,'-')}.svg`, 'image/svg+xml');
+});
+document.getElementById('exportPngBtn').addEventListener('click', ()=>{
+  const svg = generateSvg();
+  if(!svg){ showToast('Build a bracket first'); return; }
+  // Convert SVG to PNG via canvas
+  const img = new Image();
+  const svgBlob = new Blob([svg], {type:'image/svg+xml;charset=utf-8'});
+  const url = URL.createObjectURL(svgBlob);
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = img.width * 2;
+    c.height = img.height * 2;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0,0,c.width,c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    c.toBlob(blob=>{
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${(state.tournamentName||'bracket').toLowerCase().replace(/\s+/g,'-')}.png`;
+      a.click();
+    }, 'image/png');
+    URL.revokeObjectURL(url);
+  };
+  img.src = url;
+});
+document.getElementById('copyJsonBtn').addEventListener('click', ()=>{
+  if(!state.bracket){ showToast('Build a bracket first'); return; }
+  navigator.clipboard.writeText(JSON.stringify(state, null, 2)).then(()=>showToast('JSON copied'));
+});
+
+function generateSvg(){
+  if(!state.bracket) return null;
+  const rounds = state.bracket.rounds;
+  const matchH = 50;
+  const matchW = 200;
+  const gapX = 50;
+  const padX = 40;
+  const padY = 80;
+  const numRounds = rounds.length;
+
+  // Total height based on round 0 matches
+  const numMatchesR0 = rounds[0].length;
+  const totalH = padY * 2 + numMatchesR0 * (matchH + 12);
+  const totalW = padX * 2 + numRounds * matchW + (numRounds-1) * gapX + 100;
+
+  let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalW} ${totalH}" width="${totalW}" height="${totalH}" style="background:#fff;font-family:Archivo,Arial,sans-serif">`;
+  // Title
+  svg += `<text x="${padX}" y="32" font-family="'Archivo Black',Arial,sans-serif" font-size="22" font-weight="900" fill="#0E0E0E">${escapeHtml((state.tournamentName||'Untitled Tournament').toUpperCase())}</text>`;
+  svg += `<text x="${padX}" y="50" font-size="10" fill="#3F3F3F" letter-spacing="2">${rounds[0].length*2}-TEAM BRACKET · ${numRounds} ROUNDS</text>`;
+  if(state.bracket.champion){
+    svg += `<text x="${totalW-padX}" y="32" text-anchor="end" font-family="'Archivo Black',Arial,sans-serif" font-size="18" fill="#D62828" font-weight="900">CHAMPION: ${escapeHtml(state.bracket.champion.toUpperCase())}</text>`;
+  }
+
+  // Divider line
+  svg += `<line x1="${padX}" y1="${padY-15}" x2="${totalW-padX}" y2="${padY-15}" stroke="#0E0E0E" stroke-width="1.5"/>`;
+
+  // Calculate match positions
+  const positions = [];
+  for(let r=0; r<numRounds; r++){
+    positions.push([]);
+    const matchesInRound = rounds[r].length;
+    const totalSpace = numMatchesR0 * (matchH + 12);
+    const slotPerMatch = totalSpace / matchesInRound;
+    for(let m=0; m<matchesInRound; m++){
+      const x = padX + r * (matchW + gapX);
+      const y = padY + m * slotPerMatch + (slotPerMatch/2) - matchH/2;
+      positions[r].push({x, y});
+    }
+  }
+
+  // Connectors
+  for(let r=0; r<numRounds-1; r++){
+    for(let m=0; m<rounds[r].length; m+=2){
+      const m1 = positions[r][m];
+      const m2 = positions[r][m+1];
+      const next = positions[r+1][m/2];
+      const x1 = m1.x + matchW;
+      const y1 = m1.y + matchH/2;
+      const x2 = m2.x + matchW;
+      const y2 = m2.y + matchH/2;
+      const xMid = next.x;
+      const yMid = next.y + matchH/2;
+      // horiz from m1
+      svg += `<line x1="${x1}" y1="${y1}" x2="${x1+gapX/2}" y2="${y1}" stroke="#0E0E0E" stroke-width="1"/>`;
+      // horiz from m2
+      svg += `<line x1="${x2}" y1="${y2}" x2="${x2+gapX/2}" y2="${y2}" stroke="#0E0E0E" stroke-width="1"/>`;
+      // vert connector
+      svg += `<line x1="${x1+gapX/2}" y1="${y1}" x2="${x1+gapX/2}" y2="${y2}" stroke="#0E0E0E" stroke-width="1"/>`;
+      // horiz to next match
+      svg += `<line x1="${x1+gapX/2}" y1="${yMid}" x2="${xMid}" y2="${yMid}" stroke="#0E0E0E" stroke-width="1"/>`;
+    }
+  }
+
+  // Round labels
+  const roundLabel = (i)=>{
+    const total = numRounds;
+    if(i === total-1) return 'FINAL';
+    if(i === total-2) return 'SEMIFINALS';
+    if(i === total-3) return 'QUARTERFINALS';
+    if(i === total-4) return 'ROUND OF 16';
+    if(i === total-5) return 'ROUND OF 32';
+    return `ROUND ${i+1}`;
+  };
+  for(let r=0; r<numRounds; r++){
+    const x = padX + r * (matchW + gapX) + matchW/2;
+    svg += `<text x="${x}" y="${padY-25}" text-anchor="middle" font-size="9" font-weight="700" fill="#0E0E0E" letter-spacing="2">${roundLabel(r)}</text>`;
+  }
+
+  // Matches
+  for(let r=0; r<numRounds; r++){
+    for(let m=0; m<rounds[r].length; m++){
+      const match = rounds[r][m];
+      const pos = positions[r][m];
+      const isFinal = r === numRounds-1;
+      const w = matchW;
+      const h = matchH;
+      // Outer box
+      svg += `<rect x="${pos.x}" y="${pos.y}" width="${w}" height="${h}" fill="white" stroke="#0E0E0E" stroke-width="${isFinal?2.5:1.5}"/>`;
+      // Divider
+      svg += `<line x1="${pos.x}" y1="${pos.y+h/2}" x2="${pos.x+w}" y2="${pos.y+h/2}" stroke="#D5D2C8" stroke-width="1"/>`;
+
+      const renderSlotSvg = (player, sy, isWin, isLoss) => {
+        if(!player.name){
+          return `<text x="${pos.x+10}" y="${sy+5}" font-size="11" fill="#8B8B85" font-style="italic">— bye —</text>`;
+        }
+        const fillBg = isWin ? '#0E0E0E' : 'white';
+        const fillText = isWin ? '#FFFFFF' : (isLoss ? '#8B8B85' : '#0E0E0E');
+        const seedColor = isWin ? '#8B8B85' : '#8B8B85';
+        let html = '';
+        if(isWin){
+          html += `<rect x="${pos.x+1.5}" y="${sy-h/4+1.5}" width="${w-3}" height="${h/2-3}" fill="#0E0E0E"/>`;
+        }
+        if(state.showSeeds && player.seed){
+          html += `<rect x="${pos.x+8}" y="${sy-6}" width="22" height="13" fill="${isWin?'#FFF':'#F5F4F0'}"/>`;
+          html += `<text x="${pos.x+19}" y="${sy+4}" text-anchor="middle" font-family="'Roboto Mono',monospace" font-size="9" font-weight="600" fill="${seedColor}">${player.seed}</text>`;
+        }
+        const textX = state.showSeeds && player.seed ? pos.x + 38 : pos.x + 10;
+        const truncated = player.name.length > (state.showSeeds ? 22 : 25) ? player.name.slice(0,(state.showSeeds?22:25))+'…' : player.name;
+        const textDecoration = isLoss ? 'line-through' : 'none';
+        const fontWeight = isWin ? 700 : 500;
+        html += `<text x="${textX}" y="${sy+4}" font-size="12" font-weight="${fontWeight}" fill="${fillText}" text-decoration="${textDecoration}">${escapeHtml(truncated)}</text>`;
+        return html;
+      };
+
+      svg += renderSlotSvg(match.a, pos.y + h/4, match.winner==='a', match.winner==='b' && !!match.b.name);
+      svg += renderSlotSvg(match.b, pos.y + 3*h/4, match.winner==='b', match.winner==='a' && !!match.a.name);
+    }
+  }
+
+  svg += '</svg>';
+  return svg;
+}
+
+function downloadFile(content, filename, type){
+  const blob = new Blob([content], {type});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+//============================================================
+// HELPERS
+//============================================================
+function escapeHtml(s){return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+function persist(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+}
+
+function saveAndRender(){
+  persist();
+  renderEntrantList();
+  if(state.bracket){
+    // Validate bracket against current entrants? For simplicity, leave bracket alone.
+  }
+  document.getElementById('stageSub').textContent = state.bracket
+    ? `${state.entrants.length} entrants · ${state.bracket.rounds[0].length*2}-team bracket · ${state.bracket.rounds.length} rounds`
+    : (state.entrants.length === 0 ? 'awaiting entrants' : `${state.entrants.length} entrant${state.entrants.length===1?'':'s'} ready`);
+}
+
+//============================================================
+// INIT
+//============================================================
+document.getElementById('tournamentName').value = state.tournamentName || '';
+document.getElementById('seedToggle').classList.toggle('on', state.autoSeed);
+document.getElementById('showSeedsToggle').classList.toggle('on', state.showSeeds);
+renderEntrantList();
+if(state.bracket) renderBracket();
+else saveAndRender();
+</script>
+</body>
+</html>
